@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    <h2>YOLOv11 粒子偵測 Demo</h2>
+    <input type="file" id="fileInput">
+    <button onclick="upload()">上傳並偵測</button>
+    <div>
+      <img id="resultImg" style="max-width:500px; margin-top:10px;">
+    </div>
+
+    <script>
+      async function upload() {
+        let fileInput = document.getElementById("fileInput").files[0];
+        if (!fileInput) {
+          alert("請先選擇一張圖片！");
+          return;
+        }
+
+        let formData = new FormData();
+        formData.append("file", fileInput);
+
+        try {
+          let res = await fetch("https://roboflow-flask-3.onrender.com/predict", {
+            method: "POST",
+            body: formData
+          });
+
+          if (!res.ok) {
+            throw new Error("API 請求失敗，狀態碼：" + res.status);
+          }
+
+          // 後端回傳圖片結果
+          let blob = await res.blob();
+          document.getElementById("resultImg").src = URL.createObjectURL(blob);
+
+        } catch (err) {
+          console.error(err);
+          alert("上傳或偵測時發生錯誤，請檢查 API 是否正常運作。");
+        }
+      }
+    </script>
+  </body>
+</html>
